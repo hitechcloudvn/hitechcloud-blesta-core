@@ -1,0 +1,41 @@
+#!/usr/bin/env php
+<?php
+
+// Usage: generate-module <group> <out-dir> [version]  → <out-dir>/hitechcloud_<group>/ (Blesta module without vendor/)
+
+declare(strict_types=1);
+
+$titles = ['cloudserver' => 'Cloud Server', 'gpu' => 'Cloud GPU', 'dedicated' => 'Dedicated Server & Colocation', 'storage' => 'Storage & Backup',
+    'hostingemail' => 'Hosting & Email', 'ssl' => 'SSL Certificates', 'dns' => 'DNS Hosting', 'licenses' => 'Software Licenses',
+    'services' => 'Managed & Network Services', 'domains' => 'Domains'];
+[$group, $out] = [$argv[1] ?? '', $argv[2] ?? ''];
+$version = $argv[3] ?? '0.1.0';
+if (!isset($titles[$group]) || $out === '') {
+    fwrite(STDERR, 'usage: generate-module <' . implode('|', array_keys($titles)) . "> <out-dir> [version]\n");
+    exit(2);
+}
+$key = 'hitechcloud_' . $group;
+$class = 'Hitechcloud' . ucfirst($group);
+$registrar = $group === 'domains';
+$map = [
+    '{{CLASS}}' => $class, '{{GROUP}}' => $group, '{{TITLE}}' => $titles[$group], '{{VERSION}}' => $version,
+    '{{BASE}}' => $registrar ? 'BaseRegistrar' : 'BaseModule',
+    '{{TYPE}}' => $registrar ? "\"type\": \"registrar\",\n    \"features\": {\"dns_management\": 0, \"email_forwarding\": 0, \"id_protection\": 0, \"epp_code\": 1},\n    " : '',
+    '{{NAMEKEY}}' => $registrar ? 'domain' : 'hitechcloud_domain',
+    '{{ICON}}' => $registrar ? 'bi-globe' : 'bi-cloud',
+];
+$src = dirname(__DIR__) . '/templates/module';
+$dst = rtrim($out, '/') . '/' . $key;
+$files = [
+    'module.php' => $key . '.php',
+    'config.json' => 'config.json',
+    'language/en_us/lang.php' => 'language/en_us/' . $key . '.php',
+];
+foreach (['manage', 'row_form', 'add_row', 'edit_row', $registrar ? 'tab_domain' : 'tab_actions'] as $v) {
+    $files['views/default/' . $v . '.pdt'] = 'views/default/' . $v . '.pdt';
+}
+foreach ($files as $from => $to) {
+    @mkdir(dirname($dst . '/' . $to), 0755, true);
+    file_put_contents($dst . '/' . $to, strtr((string) file_get_contents($src . '/' . $from), $map));
+}
+echo $dst, "\n";

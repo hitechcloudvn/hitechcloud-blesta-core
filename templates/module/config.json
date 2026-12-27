@@ -1,0 +1,23 @@
+{
+    "version": "{{VERSION}}",
+    "name": "{{CLASS}}.name",
+    "description": "{{CLASS}}.description",
+    {{TYPE}}"authors": [
+        {
+            "name": "HiTechCloud",
+            "url": "https://github.com/hitechcloudvn/hitechcloud-blesta-{{GROUP}}"
+        }
+    ],
+    "service": {
+        "name_key": "{{NAMEKEY}}"
+    },
+    "package": {
+        "name_key": "{{NAMEKEY}}"
+    },
+    "module": {
+        "row": "{{CLASS}}.module_row",
+        "rows": "{{CLASS}}.module_row_plural",
+        "row_key": "account_name"
+    },
+    "icon": "{{ICON}}"
+}
